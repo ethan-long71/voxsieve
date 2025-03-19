@@ -50,8 +50,36 @@ class STFT:
         return spec.T.astype(np.complex128)
 
     def inverse(self, spec: ComplexSpectrogram, length: int | None = None) -> Waveform:
-        """复数谱 → 波形。逆变换先留空，下一步实现。"""
-        raise NotImplementedError("iSTFT 尚未实现")
+        """复数谱 → 波形，配合 :meth:`forward` 做完美重建。"""
+        spec = np.asarray(spec, dtype=np.complex128)
+        if spec.ndim != 2:
+            raise AudioShapeError(f"inverse 只接受二维谱，收到 {spec.ndim} 维")
+
+        cfg = self.config
+        frames = np.fft.irfft(spec.T, n=cfg.n_fft, axis=1)
+        n_frames = frames.shape[0]
+        expected = cfg.n_fft + cfg.hop_length * (n_frames - 1)
+
+        out = np.zeros(expected, dtype=np.float64)
+        win_sum = np.zeros(expected, dtype=np.float64)
+        win = self._window
+        win_sq = win**2
+        for i in range(n_frames):
+            start = i * cfg.hop_length
+            out[start : start + cfg.n_fft] += frames[i] * win
+            win_sum[start : start + cfg.n_fft] += win_sq
+
+        # COLA 归一化：除以窗平方的重叠相加，避开除零。
+        nonzero = win_sum > 1e-10
+        out[nonzero] /= win_sum[nonzero]
+
+        if cfg.center:
+            pad = cfg.n_fft // 2
+            out = out[pad:-pad] if pad > 0 else out
+
+        if length is not None:
+            out = self._fit_length(out, length)
+        return out
 
     def magnitude(self, wav: Waveform) -> RealSpectrogram:
         """便捷方法：直接得到幅度谱。"""

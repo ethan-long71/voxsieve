@@ -1,0 +1,17 @@
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "RUF"]
+ignore = [
+    "RUF001", # 中文标点在字符串里是有意为之
+    "RUF002",
+    "RUF003",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[lint.isort]
+known-first-party = ["voxsieve"]

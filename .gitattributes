@@ -1,0 +1,12 @@
+# 生成文件按语言归一化行尾
+* text=auto eol=lf
+
+*.py text
+*.md text
+*.toml text
+*.yml text
+*.yaml text
+*.sh text eol=lf
+
+# 二进制音频不做行尾转换
+*.wav binary

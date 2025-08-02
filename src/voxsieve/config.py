@@ -46,3 +46,38 @@ class STFTConfig:
     def n_freq(self) -> int:
         """单边谱的频点数。"""
         return self.n_fft // 2 + 1
+
+
+@dataclass(frozen=True)
+class NMFConfig:
+    """半监督 NMF 的参数。
+
+    Attributes:
+        n_target_bases: 目标说话人字典的基向量个数。
+        n_free_bases: 拟合干扰 / 噪声的自由基个数。
+        max_iter: 乘法更新的最大迭代次数。
+        tol: 相对重构误差的收敛阈值。
+        beta: β 散度的阶数（1=KL，2=欧氏，0=IS）。
+        l1_activation: 激活矩阵 H 上的 L1 稀疏惩罚系数。
+        seed: 随机初始化用的种子，保证可复现。
+    """
+
+    n_target_bases: int = 32
+    n_free_bases: int = 16
+    max_iter: int = 200
+    tol: float = 1e-4
+    beta: float = 1.0
+    l1_activation: float = 0.0
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.n_target_bases <= 0:
+            raise ConfigError("n_target_bases 必须为正")
+        if self.n_free_bases < 0:
+            raise ConfigError("n_free_bases 不能为负")
+        if self.max_iter <= 0:
+            raise ConfigError("max_iter 必须为正")
+        if self.beta not in (0.0, 1.0, 2.0):
+            raise ConfigError("beta 目前仅支持 0（IS）、1（KL）、2（欧氏）")
+        if self.l1_activation < 0:
+            raise ConfigError("l1_activation 不能为负")

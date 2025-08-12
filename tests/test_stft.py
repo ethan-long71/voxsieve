@@ -34,3 +34,23 @@ def test_reconstruction_various_hops():
         wav = np.sin(2 * np.pi * 220 * np.arange(4000) / 16000)
         rec = stft.inverse(stft.forward(wav), length=len(wav))
         assert np.max(np.abs(rec - wav)) < 1e-6
+
+
+def test_magnitude_nonnegative():
+    stft = STFT()
+    wav = np.random.default_rng(2).standard_normal(4000)
+    mag = stft.magnitude(wav)
+    assert np.all(mag >= 0.0)
+
+
+def test_forward_rejects_2d():
+    stft = STFT()
+    with pytest.raises(AudioShapeError):
+        stft.forward(np.zeros((2, 100)))
+
+
+def test_window_readonly_copy():
+    stft = STFT()
+    w = stft.window
+    w[:] = 0.0
+    assert not np.allclose(stft.window, 0.0)

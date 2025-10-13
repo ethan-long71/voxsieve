@@ -87,3 +87,27 @@ def embed_spectrogram(
     std = log_mel.std(axis=1)
     vec = np.concatenate([mean, std])
     return SpeakerEmbedding(vector=vec, n_mels=n_mels)
+
+
+def frame_embeddings(
+    mag: RealSpectrogram,
+    sample_rate: int,
+    n_mels: int = 32,
+) -> np.ndarray:
+    """逐帧的梅尔对数包络，形状 (frames, n_mels)，L2 归一化。
+
+    与整段嵌入的均值部分同构，用于逐帧计算与目标的相似度、从而做时序门控。
+    """
+    n_freq = mag.shape[0]
+    fb = mel_filterbank(n_freq, n_mels, sample_rate)
+    log_mel = np.log(fb @ mag + _EPS).T  # (frames, n_mels)
+    norms = np.linalg.norm(log_mel, axis=1, keepdims=True) + _EPS
+    return log_mel / norms
+
+
+def cosine_similarity(a: EmbeddingVector, b: EmbeddingVector) -> float:
+    """两个向量的余弦相似度，范围 [-1, 1]。"""
+    a = np.asarray(a, dtype=np.float64)
+    b = np.asarray(b, dtype=np.float64)
+    denom = (np.linalg.norm(a) * np.linalg.norm(b)) + _EPS
+    return float(np.dot(a, b) / denom)

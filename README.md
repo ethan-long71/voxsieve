@@ -1,5 +1,8 @@
 # VoxSieve
 
+[![Python](https://img.shields.io/badge/python-3.9%20--%203.13-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **基于参考音注册的目标说话人提取框架。** 给一段目标说话人的参考音，VoxSieve
 就能从含噪、重叠的混合语音里把这个人"筛"出来——纯 Python 实现，离线优先，
 只依赖 numpy 与 scipy。

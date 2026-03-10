@@ -105,6 +105,7 @@ def decompose(
         h_f = np.zeros((0, n_frames))
 
     gamma = _mu_exponent(config.beta)
+    # TODO: 每次迭代都重算 hstack/vstack 与 W@H，大谱下可以缓存 w_target 部分提速
     for _ in range(config.max_iter):
         w = np.hstack([w_target, w_f])
         h = np.vstack([h_t, h_f])

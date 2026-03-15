@@ -34,6 +34,7 @@ def wiener_mask(
         mask = mask**exponent
     if floor > 0.0:
         mask = floor + (1.0 - floor) * mask
+    # clip 到 [0,1]，避免数值误差导致的越界
     return np.clip(mask, 0.0, 1.0)
 
 

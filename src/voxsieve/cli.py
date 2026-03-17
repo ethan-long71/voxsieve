@@ -14,6 +14,8 @@ import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
+
 from . import __version__
 from .config import ExtractConfig
 from .enroll import enroll
@@ -106,6 +108,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    np.seterr(all="ignore")  # NMF 中的 0^neg 等由 _EPS 兜底，静默过程性告警
     return int(args.func(args))
 
 

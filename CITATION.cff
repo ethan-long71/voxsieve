@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: 如果本项目对你的研究有帮助，欢迎引用。
+title: "VoxSieve: 基于参考音注册的目标说话人提取框架"
+authors:
+  - family-names: Xu
+    given-names: Beihan
+version: 0.3.0
+license: MIT
+repository-code: "https://github.com/ethan-long71/voxsieve"
+keywords:
+  - target speaker extraction
+  - speech separation
+  - non-negative matrix factorization

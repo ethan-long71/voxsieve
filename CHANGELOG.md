@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-07-07
+
+### Added
+- 逐帧说话人嵌入门控（`use_embedding_gate`），抑制偶然相似的干扰帧。
+- 能量 VAD，注册前自动裁掉静音段，让目标字典更聚焦。
+- `benchmarks/bench_extraction.py`：扫 SNR 的提升 / 耗时基准。
+- `docs/api-reference.md` 与 `docs/design-notes.md`。
+
+### Changed
+- `Extractor.run` 现在返回 `ExtractionResult`，携带掩蔽与中间谱，便于诊断。
+- 掩蔽默认改为维纳式比值，`mask_exponent` 可调锐化程度。
+
 ## [0.2.0] - 2026-07-07
 
 ### Added
@@ -25,6 +37,7 @@
 - 离线合成伪说话人与按 SNR 混合。
 - 初始的项目脚手架与 CI。
 
-[Unreleased]: https://github.com/ethan-long71/voxsieve/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ethan-long71/voxsieve/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ethan-long71/voxsieve/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ethan-long71/voxsieve/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ethan-long71/voxsieve/releases/tag/v0.1.0

@@ -79,3 +79,35 @@ def _formant_filter(x: np.ndarray, fc: float, bw: float, sample_rate: int) -> np
     for i in range(len(x)):
         y[i] = x[i] - a1 * (y[i - 1] if i >= 1 else 0.0) - a2 * (y[i - 2] if i >= 2 else 0.0)
     return y
+
+
+def pink_noise(n: int, seed: int = 0) -> Waveform:
+    """近似粉红噪声（1/f），比白噪更接近真实环境噪声。"""
+    rng = np.random.default_rng(seed)
+    white = rng.standard_normal(n)
+    # 一阶 IIR 近似 1/f
+    out = np.zeros(n)
+    b = 0.0
+    for i in range(n):
+        b = 0.99 * b + 0.1 * white[i]
+        out[i] = b
+    return _normalize(out)
+
+
+def mix_at_snr(
+    target: Waveform,
+    interference: Waveform,
+    snr_db: float,
+) -> Waveform:
+    """按目标 SNR（dB）把干扰混到目标上，返回等长混合。"""
+    n = min(len(target), len(interference))
+    target, interference = target[:n], interference[:n]
+    p_t = np.mean(target**2) + 1e-12
+    p_i = np.mean(interference**2) + 1e-12
+    scale = np.sqrt(p_t / (p_i * 10 ** (snr_db / 10.0)))
+    return target + scale * interference
+
+
+def _normalize(x: np.ndarray) -> np.ndarray:
+    peak = np.max(np.abs(x)) + 1e-12
+    return x / peak * 0.9

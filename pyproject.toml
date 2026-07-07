@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voxsieve"
-version = "0.1.0"
+version = "0.2.0"
 description = "基于参考音注册的目标说话人提取框架（纯 Python 参考实现，离线优先）"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -23,6 +23,15 @@ dev = [
     "black>=24.0",
     "mypy>=1.8",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ethan-long71/voxsieve"
+Repository = "https://github.com/ethan-long71/voxsieve"
+Issues = "https://github.com/ethan-long71/voxsieve/issues"
+Changelog = "https://github.com/ethan-long71/voxsieve/blob/main/CHANGELOG.md"
+
+[project.scripts]
+voxsieve = "voxsieve.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

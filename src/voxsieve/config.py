@@ -31,3 +31,8 @@ class STFTConfig:
             )
         if self.sample_rate <= 0:
             raise ConfigError(f"sample_rate 必须为正，收到 {self.sample_rate}")
+
+    @property
+    def n_freq(self) -> int:
+        """单边谱的频点数。"""
+        return self.n_fft // 2 + 1

@@ -8,11 +8,24 @@ build/
 dist/
 *.egg-info/
 .eggs/
+wheels/
 
 # Virtual environments
 .venv/
 venv/
 env/
+
+# Test / coverage artifacts
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Generated audio from examples / demos
+*.wav
+!tests/**/*.wav
 
 # Editor / OS
 .idea/

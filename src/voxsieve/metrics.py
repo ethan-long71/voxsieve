@@ -37,3 +37,20 @@ def si_sdr(estimate: Waveform, reference: Waveform) -> float:
     noise = est - target
     ratio = np.sum(target**2) / (np.sum(noise**2) + _EPS)
     return float(10.0 * np.log10(ratio + _EPS))
+
+
+def snr(estimate: Waveform, reference: Waveform) -> float:
+    """普通信噪比（dB），对幅度缩放敏感。"""
+    est, ref = _check_pair(estimate, reference)
+    noise = est - ref
+    ratio = np.sum(ref**2) / (np.sum(noise**2) + _EPS)
+    return float(10.0 * np.log10(ratio + _EPS))
+
+
+def si_sdr_improvement(
+    estimate: Waveform,
+    reference: Waveform,
+    mixture: Waveform,
+) -> float:
+    """SI-SDR 提升量：提取后相对于原混合的 SI-SDR 增益（dB）。"""
+    return si_sdr(estimate, reference) - si_sdr(mixture, reference)

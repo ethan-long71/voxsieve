@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .exceptions import ConfigError
 
@@ -81,3 +81,30 @@ class NMFConfig:
             raise ConfigError("beta 目前仅支持 0（IS）、1（KL）、2（欧氏）")
         if self.l1_activation < 0:
             raise ConfigError("l1_activation 不能为负")
+
+
+@dataclass(frozen=True)
+class ExtractConfig:
+    """一次目标说话人提取的顶层配置。
+
+    把 STFT、NMF 与掩蔽相关的旋钮聚合在一起，方便整体传递与序列化。
+    """
+
+    stft: STFTConfig = field(default_factory=STFTConfig)
+    nmf: NMFConfig = field(default_factory=NMFConfig)
+    #: 软掩蔽的锐化指数，>1 更激进地抑制干扰。
+    mask_exponent: float = 1.0
+    #: 掩蔽下限，避免完全静音导致的音质空洞。
+    mask_floor: float = 0.0
+    #: 是否用说话人嵌入相似度对掩蔽做时序门控。
+    use_embedding_gate: bool = True
+    #: 门控温度，越小越接近硬门控。
+    gate_temperature: float = 0.1
+
+    def __post_init__(self) -> None:
+        if self.mask_exponent <= 0:
+            raise ConfigError("mask_exponent 必须为正")
+        if not 0.0 <= self.mask_floor < 1.0:
+            raise ConfigError("mask_floor 应落在 [0, 1) 区间")
+        if self.gate_temperature <= 0:
+            raise ConfigError("gate_temperature 必须为正")

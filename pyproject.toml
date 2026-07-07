@@ -33,3 +33,21 @@ voxsieve = ["py.typed"]
 [tool.black]
 line-length = 100
 target-version = ["py39", "py310", "py311", "py312"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/voxsieve"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+# numpy 的类型 stub 常把逐元素运算标注为 Any，开启 warn_return_any 会产生大量
+# 无法消除的噪声告警，故在本项目关闭它。
+warn_return_any = false
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "scipy.*"
+ignore_missing_imports = true

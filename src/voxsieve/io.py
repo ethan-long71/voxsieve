@@ -37,3 +37,23 @@ def load_wav(path: str | Path) -> tuple[Waveform, int]:
     if n_channels > 1:
         data = data.reshape(-1, n_channels).mean(axis=1)
     return data, sample_rate
+
+
+def save_wav(path: str | Path, wav: Waveform, sample_rate: int) -> None:
+    """把 float 波形写成 16-bit PCM 单声道 WAV。
+
+    超出 [-1, 1] 的样本会被截幅，避免整型溢出产生爆音。
+    """
+    wav = np.asarray(wav, dtype=np.float64)
+    if wav.ndim != 1:
+        raise AudioShapeError(f"save_wav 只接受一维波形，收到 {wav.ndim} 维")
+
+    clipped = np.clip(wav, -1.0, 1.0)
+    pcm = (clipped * _INT16_MAX).astype(np.int16)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxsieve"
+version = "0.1.0"
+description = "基于参考音注册的目标说话人提取框架（纯 Python 参考实现，离线优先）"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Xu Beihan" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]

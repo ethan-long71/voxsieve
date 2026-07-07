@@ -87,10 +87,17 @@ class STFT:
 
     @staticmethod
     def _frame(wav: np.ndarray, frame_len: int, hop: int) -> np.ndarray:
-        """把一维信号切成 (n_frames, frame_len) 的重叠帧。"""
+        """把一维信号切成 (n_frames, frame_len) 的重叠帧。
+
+        末尾不足一帧的部分会零填充补齐，保证每个样本都被至少一帧覆盖，
+        这样逆变换才能完整重建整段信号。
+        """
         if len(wav) < frame_len:
             wav = np.pad(wav, (0, frame_len - len(wav)))
-        n_frames = 1 + (len(wav) - frame_len) // hop
+        n_frames = 1 + int(np.ceil((len(wav) - frame_len) / hop))
+        pad = (n_frames - 1) * hop + frame_len - len(wav)
+        if pad > 0:
+            wav = np.pad(wav, (0, pad))
         idx = np.arange(frame_len)[None, :] + hop * np.arange(n_frames)[:, None]
         return wav[idx]
 
